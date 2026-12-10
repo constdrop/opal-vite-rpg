@@ -12,10 +12,6 @@
       transition: background-color 0.5s;
     }
 
-    #player-area.danger-state {
-      animation: blink-red 1s infinite alternate;
-    }
-
     #player-hp-bar {
       width: 100%;
       height: 100%;
@@ -23,8 +19,12 @@
       transition: width 0.3s, background-color 0.3s;
     }
 
-    .bar-danger {
-      background-color: #f44336 !important;
+    #player-area.danger-state {
+      animation: blink-red 1s infinite alternate;
+    }
+
+    #player-hp-bar.bar-danger {
+      background-color: #f44336;
     }
 
     @keyframes blink-red {
@@ -65,9 +65,9 @@
     ここにバトルの記録が出ます...
   </div>
 
-  <div id="command-menu" style="display: flex; gap: 10px;">
-    <button id="attack-btn" style="padding: 10px 20px;">こうげき</button>
-    <button id="heal-btn" style="padding: 10px 20px;">かいふく</button>
+  <div id="command-menu" style="display: none; gap: 10px;">
+    <button id="attack-btn" style="padding: 10px 20px;" disabled>こうげき</button>
+    <button id="heal-btn" style="padding: 10px 20px;" disabled>かいふく</button>
   </div>
 
   <button id="action-button" style="margin-top: 10px;">冒険の準備（リセット）</button>

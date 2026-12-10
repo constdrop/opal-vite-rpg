@@ -1,103 +1,40 @@
-# Ruby RPG 講座 第3回 ループ編
+# 第3回　タイマーで攻撃を繰り返す
 
-第3回は、タイマーを使ってバトルが自動で進むようにします。第2回で作った画面とボタンを使い、敵を3体倒したらクリアになる仕組みを作ります。
+前回はボタンを押すたびに1回攻撃しました。今回は「冒険に出る！」を一度押すと、0.5秒ごとに攻撃し、スライムを3体倒して終了します。
 
-## 今日のゴール
+## 起動する
 
-- 0.5秒ごとに攻撃ログが増える
-- 敵のHPが0になったら次の敵に切り替わる
-- 3体倒したらバトルが終了する
-
-## 使うファイル
-
-- Rubyの処理: [app/main.rb](app/main.rb)
-- 画面: [index.html](index.html)
-
-## はじめに: step/03 をチェックアウトする
-
-この回の状態に切り替えます。
-
-```bash
-git checkout step/03
+```powershell
+git switch step/03
+npm.cmd run dev
 ```
 
-## 1. 名前チェックを入れる
+[app/main.rb](../app/main.rb) がバトルを進めます。[index.html](../index.html) にあるログ欄に、攻撃の記録が順に表示されます。
 
-名前が空なら、バトルを始めないようにします。
+## 1. バトルの初期値を決める
+
+`app/main.rb` のクリック処理では、名前が入力されていればボタンを無効にし、次のように1体目のHPを表示します。`@enemy_count` は、いま何体目と戦っているかを表します。
 
 ```ruby
-player_name = `#{player_name_input}.value`
-
-if player_name == ""
-  `#{log_area}.innerHTML = "名前を入力してください！"`
-else
-  `#{log_area}.innerHTML = "--- 冒険スタート！ ---<br>"`
-  `#{button}.disabled = true`
-end
+    @enemy_count = 1
+    @enemy_hp = 30
+    `#{enemy_hp_span}.innerText = #{@enemy_hp}`
 ```
 
-## 2. バトルの準備
+## 2. 攻撃を繰り返して止める
 
-敵の数とHPを覚えておくため、`@` で始まる変数に入れます。
+JavaScriptの `setInterval` は、渡された処理を指定した間隔で繰り返します。`app/main.rb` の `setInterval` の最後にある `500` は500ミリ秒、つまり0.5秒です。Rubyで待ち続けるループを書かずに、ブラウザに次の実行を任せられます。
+
+毎回、`rand(5..15)` で5〜15の整数を選び、敵のHPから引きます。敵のHPが0になると、`@enemy_count < 3` なら次の敵のHPを設定します。3体目なら、次の行でタイマーを止めます。`timer` に入っているのは、`setInterval` が返したタイマーの番号です。
 
 ```ruby
-@enemy_count = 1
-@enemy_hp = 30
+          `clearInterval(#{timer})`
 ```
-
-## 3. タイマーでくり返す
-
-`setInterval` で0.5秒ごとに攻撃します。
-
-```ruby
-timer = `setInterval(function() {`
-  damage = rand(5..15)
-  @enemy_hp -= damage
-  @enemy_hp = 0 if @enemy_hp < 0
-
-  `#{enemy_hp_span}.innerText = #{@enemy_hp}`
-
-  msg = "#{player_name}の攻撃！#{damage}のダメージ！(残りHP:#{@enemy_hp})<br>"
-  `#{log_area}.innerHTML += #{msg}`
-  `#{log_area}.scrollTop = #{log_area}.scrollHeight`
-
-  if @enemy_hp <= 0
-    finish_msg = "<b>スライム#{@enemy_count}をたおした！</b><br>"
-    `#{log_area}.innerHTML += #{finish_msg}`
-
-    if @enemy_count < 3
-      @enemy_count += 1
-      @enemy_hp = 30 + (@enemy_count * 10)
-      next_msg = ">> 次の敵があらわれた！<br>"
-      `#{log_area}.innerHTML += #{next_msg}`
-    else
-      `clearInterval(#{timer})`
-      complete_msg = "<b>★すべての敵を撃破した！★</b>"
-      `#{log_area}.innerHTML += #{complete_msg}`
-      `#{log_area}.scrollTop = #{log_area}.scrollHeight`
-      `#{button}.disabled = false`
-    end
-  end
-`}, 500)`
-```
-
-ポイント:
-
-- `rand(5..15)` で毎回違うダメージにする
-- HPがマイナスにならないように0で止める
-- ログは `innerHTML +=` で追記する
-- `clearInterval` でループを止める
 
 ## 動作チェック
 
-```bash
-npm run dev
-```
+1. 名前を入れて開始します。HP30から始まり、0.5秒ごとに攻撃ログが増えます。
+2. 1体目と2体目を倒すと、すぐに次の敵のHPが50、60と表示されます。
+3. 3体目を倒すとクリアが表示され、ログの追加が止まります。開始ボタンをもう一度押すと、1体目から遊べます。
 
-ボタンを押して、敵を3体倒したらクリア表示が出れば成功です。
-
-## チャレンジ
-
-- 敵の名前を「スライム」以外にも変えてみよう
-- ダメージの最大値を `rand(5..20)` に変えるとどうなる？
-- クリアしたときに「もう一度」ボタンを出してみよう
+`rand(5..15)` の `15` を `20` に変えて、何回の攻撃で敵を倒せるか比べてみましょう。

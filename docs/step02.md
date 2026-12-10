@@ -1,30 +1,19 @@
-# Ruby RPG 講座 第2回 条件分岐編
+# 第2回　条件分岐で攻撃の結果を変える
 
-第2回は、条件分岐（if/else）を使って、入力やHPによって表示が変わる仕組みを作ります。前回のセットアップが終わっている前提です。
+名前が入力されているときだけスライムを攻撃します。`if` と `else` を使って、入力がないとき、敵にHPが残っているとき、敵を倒したときの表示を変えます。HPは体力を表す数値です。
 
-## 今日のゴール
+## 起動する
 
-- if/else で分かれ道を作れる
-- 条件によってログの内容を変えられる
-- 入力チェックができる
-
-## 使うファイル
-
-- 画面: [index.html](index.html)
-- Rubyの処理: [app/main.rb](app/main.rb)
-- Rubyの読み込み: [app/main_loader.js](app/main_loader.js)
-
-## はじめに: step/02 をチェックアウトする
-
-この回の状態に切り替えます。
-
-```bash
-git checkout step/02
+```powershell
+git switch step/02
+npm.cmd run dev
 ```
 
-## 1. 条件分岐の基本
+[app/main.rb](../app/main.rb) が攻撃を処理します。[index.html](../index.html) に入力欄、敵のHP、攻撃ボタンがあります。
 
-Rubyの if/else は「もし〜なら／そうでなければ」を作る文法です。
+## 1. 条件によって処理を選ぶ
+
+次の例は `ruby` でも実行できます。`hp` を `0` に変えると表示が変わります。
 
 ```ruby
 hp = 10
@@ -36,63 +25,26 @@ else
 end
 ```
 
-## 2. 名前チェックで分岐しよう
+`<=` は「以下」を表します。`if` の条件が成り立つときは `if` 側、成り立たないときは `else` 側が実行されます。
 
-入力が空かどうかで、ログの内容を切り替えます。
+## 2. 名前とHPを調べる
 
-```ruby
-`#{button}.addEventListener('click', function() {`
-  player_name = `#{player_name_input}.value`
+`app/main.rb` のクリック処理には、次の分岐があります。
 
-  if player_name == ""
-    `#{log_area}.innerHTML = "名前を入力してください！"`
-  else
-    `#{log_area}.innerHTML = "--- 冒険スタート！ ---<br>"`
-    `#{enemy_hp_span}.innerText = 30`
-  end
-`})`
-```
+- `player_name == ""` は、名前が空文字かを調べます。入力欄から値を読むときに `trim()` で前後の空白を取り除きます。名前が空なら入力を促します。
+- 名前があれば `@enemy_hp -= damage` で敵のHPから10を引き、HPが0以下なら勝利を表示してボタンを無効にします。
 
-ポイント:
-
-- 空文字 `""` は「何も入っていない」状態
-- 条件が true のときだけ上の処理が動く
-
-## 3. HPで分岐しよう（追加例）
-
-敵のHPが0以下になったら、ログに勝利メッセージを出す例です。
-
-補足: `@` がついた変数は、次にボタンを押した時も **「前の値を覚えている」** 魔法の変数です。
+次の抜粋は、攻撃で減ったHPを画面に反映する部分です。行の末尾に書いた `if` は、条件が成り立つときだけその行を実行します。
 
 ```ruby
-if @enemy_hp <= 0
-  `#{log_area}.innerHTML += "<b>スライムをたおした！</b><br>"`
-else
-  `#{log_area}.innerHTML += "まだ敵がいるぞ！<br>"`
-end
+    @enemy_hp = 0 if @enemy_hp < 0
+    `#{enemy_hp_span}.innerText = #{@enemy_hp}`
 ```
 
-```ruby
-`#{button}.addEventListener('click', function() {`
-  player_name = `#{player_name_input}.value`
-
-  if player_name == ""
-    `#{log_area}.innerHTML = "名前を入力してください！"`
-  else
-    `#{log_area}.innerHTML = "--- 冒険スタート！ ---<br>"`
-    `#{enemy_hp_span}.innerText = 30`
-  end
-`})`
-```
+`@enemy_hp` はインスタンス変数です。このプログラムでは、同じ場所に保存したHPをクリックのたびに読み書きするので、前回の攻撃で減った値から再開できます。
 
 ## 動作チェック
 
-```bash
-npm run dev
-```
-
-名前を入れたときと入れないときで、ログの内容が変われば成功です。
-
-## 次回予告
-
-次回は、タイマーを使ってくり返し攻撃が進むバトルを作ります。
+1. 名前を空欄のまま「攻撃する！」を押します。入力を促すメッセージが出て、HPは30のままです。
+2. 名前を入れてボタンを押すたびに、HPが20、10、0と減ります。
+3. HPが0になると勝利のメッセージが出て、ボタンを押せなくなります。ページを再読み込みするとHPが30に戻ります。
