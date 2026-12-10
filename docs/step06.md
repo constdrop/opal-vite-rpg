@@ -1,107 +1,44 @@
-# Ruby RPG 講座 第6回 演出編（DOM操作）
+# 第6回　DOM操作でHPバーを描く
 
-第6回は、プログラムからWeb画面の「見た目」を自由自在に操ります。数字だけでなく、色やバーの長さで状況を伝えることで、一気に「ゲームらしく」なります！
+敵のHPをバーの長さと色で表示し、攻撃したときに画面を一瞬赤くします。DOMは、ブラウザがHTMLの要素をプログラムから扱えるようにした仕組みです。
 
-## 今日のゴール
+## 起動する
 
-- HPを数字だけでなく「HPバー（グラフ）」で表示する
-- 攻撃を受けた時、バーの色を緑から赤に変える
-- 画面全体をフラッシュさせてダメージを演出する
-
-## 使うファイル
-
-- Rubyの処理: [app/main.rb](app/main.rb)
-- 画面: [index.html](index.html)
-
-## はじめに: step/06 をチェックアウトする
-
-この回の状態に切り替えます。
-
-```bash
-git checkout step/06
+```powershell
+git switch step/06
+npm.cmd run dev
 ```
 
-## 1. 画面に「HPバー」を作る (index.html)
+バーと赤いパネルは [index.html](../index.html)、値の計算と表示の更新は [app/main.rb](../app/main.rb) にあります。
 
-数字の代わりに伸び縮みするバーをHTMLで作ります。
+## 1. HTMLの要素を探す
 
-```html
-<div id="enemy-area"
-  style="background-color: #f0f0f0; padding: 10px; margin-bottom: 10px;">
-  <strong>モンスター</strong> <br>
-  
-  <div style="width: 100%; height: 20px; background-color: #ccc;
-    border-radius: 10px; overflow: hidden;">
-    <div id="enemy-hp-bar"
-      style="width: 100%; height: 100%; background-color: #4caf50;
-      transition: width 0.3s;"></div>
-  </div>
-
-  いまの敵のHP: <span id="enemy-hp">---</span>
-</div>
-
-<div id="flash-panel"
-  style="position: fixed; top: 0; left: 0;
-  width: 100%; height: 100%; background: red; opacity: 0;
-  pointer-events: none; transition: opacity 0.1s;"></div>
-
-```
-
-## 2. Rubyから「見た目」を操る (main.rb)
-
-CSSの値をRubyから書き換える処理を追加します。
+`index.html` の `enemy-hp-bar` は、灰色の枠の中で伸び縮みする要素です。`flash-panel` は、普段は透明な赤いパネルです。Rubyから `document.getElementById` を呼び、HTMLの `id` で要素を探します。
 
 ```ruby
-# main.rb に要素の取得を追加
 @hp_bar = `document.getElementById('enemy-hp-bar')`
 @flash_panel = `document.getElementById('flash-panel')`
-
-# 攻撃メソッドを改造して、見た目を変える処理を入れる
-def attack(player, target, min, max)
-  damage = rand(min..max)
-  target.receive_damage(damage)
-
-  # --- 【今回のポイント：見た目の操作】 ---
-  
-  # 1. HPバーの長さを計算（現在のHP / 最大HP * 100）
-  # ※ 第5回のMonsterクラスに @max_hp を追加しておくと便利です
-  percentage = (target.hp.to_f / 30 * 100).to_i # 今回は最大30と仮定
-  `#{@hp_bar}.style.width = #{percentage} + "%"`
-
-  # 2. HPが少なくなったらバーの色を赤くする
-  if percentage < 30
-    `#{@hp_bar}.style.backgroundColor = "red"`
-  else
-    `#{@hp_bar}.style.backgroundColor = "#4caf50"`
-  end
-
-  # 3. ダメージ演出（画面を一瞬赤くする）
-  `#{@flash_panel}.style.opacity = 0.5`
-  `setTimeout(function() { #{@flash_panel}.style.opacity = 0 }, 100)`
-
-  # --- 見た目の操作ここまで ---
-
-  `#{@enemy_hp_span}.innerText = #{target.hp}`
-  # （以下、ログ表示などは前回と同じ）
-end
 ```
 
-## ポイント
+## 2. 残りHPを割合にする
 
-- **`style.width`**: CSSの値を書き換えることで、バーを伸ばしたり縮めたりできます。
-- **視覚的フィードバック**: 「数字が減る」だけでなく「色が赤くなる」「画面が光る」といった変化は、プレイヤーに緊張感を与えます。
-- **`setTimeout`**: JavaScriptのタイマーを使い、「一瞬だけ赤くして、すぐ戻す」という動きを作ります。
+`Monster` を作るとき、その敵の初期HPを `@max_hp` にも保存します。次は `update_enemy_display` の中で、バーの幅を更新する部分です。
+
+```ruby
+  percentage = (enemy.hp.to_f / enemy.max_hp * 100).to_i
+  `#{@hp_bar}.style.width = #{percentage} + "%"`
+```
+
+たとえば最大HP50で残りHP25なら幅は `50%` です。`to_f` によって小数を含む割り算ができ、最後の `to_i` で小数部分を切り捨てます。割合が30%未満になると赤、30%以上なら緑を表示します。
+
+攻撃した直後のほか、最初の敵や次の敵が出たときにも、同じメソッドでHP表示を更新します。
+
+## 3. 攻撃を一瞬だけ赤く光らせる
+
+攻撃メソッドでは、パネルの透明度を `0.5` にしてから、`setTimeout` で100ミリ秒後に `0` に戻します。前回までの `setInterval` は繰り返し用、ここで使う `setTimeout` は1回だけの予約です。
 
 ## 動作チェック
 
-```bash
-npm run dev
-```
-
-攻撃ボタンを押した時、スライムのHPバーがスムーズに減り、画面が「ビカッ」と光れば成功です！
-
-## チャレンジ
-
-- **バーの色を3段階に**: HPが半分なら黄色、残りわずかなら赤、となるように `if` 文を増やしてみよう。
-- **揺れる演出**: ダメージを受けた時に、モンスターの名前エリアを左右に揺らすことはできるかな？（CSSの `margin-left` などを動かしてみよう）
-- **勝利のカラー**: すべての敵を倒した時、背景色を祝福の金色（gold）に変えてみよう。
+1. バトルを始めます。攻撃のたびに画面が一瞬赤くなり、敵のHPバーが縮みます。
+2. 残りHPが最大HPの30%未満になるとバーが赤くなります。
+3. 次の敵が現れた瞬間と、クリア後に再スタートした直後は、敵のバーが満タンの緑色になります。

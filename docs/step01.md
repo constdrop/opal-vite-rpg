@@ -1,114 +1,62 @@
-# Ruby RPG 講座 第1回 セットアップ編
+# 第1回　ブラウザでRubyを動かす
 
-中学生向けのやさしい解説で、OpalとViteを使ったRPGづくりを始めます。第1回は、Windows環境での準備とプロジェクトの起動までを行います。
+Windowsで開発環境を準備し、入力した名前を使って「ゆうきは 旅に 出た！」と表示します。OpalがRubyをJavaScriptに変換し、Viteの開発サーバーがその結果をブラウザに届けます。
 
-## 今日のゴール
+## 1. 道具をそろえる
 
-- RubyとNode.jsをWindowsに入れる
-- opal-viteの準備ができる
-- 開発サーバーを起動できる
+1. [RubyInstaller](https://rubyinstaller.org/downloads/)から **Ruby+Devkit** を入れます。インストーラーでRubyをPATHに追加し、最後に案内される `ridk install` で開発ツールをセットアップします。
+2. [Node.js](https://nodejs.org/en/download)のWindowsインストーラーでLTS版を入れます。Node.jsはViteの実行に、同梱のnpmはパッケージの管理に使います。
+3. [Git for Windows](https://git-scm.com/install/windows)を入れます。Gitを使って教材を取得し、回ごとの完成例に切り替えます。
 
-## 1. WindowsにRubyを入れる
+インストール後、PowerShellを開き直して、各コマンドでバージョンが表示されることを確かめます。`npm.cmd` は、Windowsでnpmを呼び出す方法の一つです。
 
-1. Webで「RubyInstaller」を検索して、最新の安定版をダウンロード
-2. インストーラーを実行してRubyを入れる
-3. 途中でPATHに追加するチェックが出たらオンにする
-
-インストール確認:
-
-```bash
+```powershell
 ruby -v
-```
-
-バージョンが表示されればOKです。
-
-## 2. WindowsにNode.jsを入れる
-
-1. Webで「Node.js LTS」を検索して、LTS版をダウンロード
-2. インストーラーを実行してNode.jsを入れる
-
-インストール確認:
-
-```bash
+bundle -v
 node -v
-npm -v
-```
-
-バージョンが表示されればOKです。
-
-## 3. Gitを入れる
-
-1. Webで「Git for Windows」を検索して、最新の安定版をダウンロード
-2. インストーラーを実行してGitを入れる
-
-インストール確認:
-
-```bash
+npm.cmd -v
 git --version
 ```
 
-バージョンが表示されればOKです。
+## 2. 教材を取得して起動する
 
-## 4. プロジェクトをcloneする
+PowerShellで、教材を置きたいフォルダに移動してから実行します。
 
-作業したい場所で、次のコマンドを実行します。
-
-```bash
+```powershell
 git clone https://github.com/constdrop/opal-vite-rpg.git
-```
-
-cloneしたフォルダに移動します。
-
-```bash
 cd opal-vite-rpg
-```
-
-## 5. step/01 をチェックアウトする
-
-この回の状態に切り替えます。
-
-```bash
-git checkout step/01
-```
-
-## 6. プロジェクトの準備
-
-この教材は opal-vite を使います。 Bundler を使って opal-vite などの gem をインストールします。
-
-### 6-1. Rubyのgemを入れる
-
-```bash
+git switch step/01
 bundle install
+npm.cmd ci
+npm.cmd run dev
 ```
 
-### 6-2. Nodeのパッケージを入れる
+`bundle install` は `Gemfile` を見てRubyのライブラリを入れます。`npm.cmd ci` は `package-lock.json` に記録されたNode.jsのパッケージを入れます。`bundle` が見つからない場合は、`gem install bundler` を実行してからやり直します。
 
-プロジェクトのフォルダで実行します。
+起動時に表示された `Local` のURLをブラウザで開きます。PowerShellで `Ctrl+C` を押すと開発サーバーを止められます。
 
-```bash
-npm install
+## 3. 名前を表示する仕組みを読む
+
+[index.html](../index.html) が入力欄とボタンを用意し、[app/main_loader.js](../app/main_loader.js) を通じて [app/main.rb](../app/main.rb) を読み込みます。Rubyはボタンがクリックされたときに入力欄の値を読み取ります。
+
+次は `app/main.rb` のクリック処理からの抜粋です。`player_name` は入力された名前を入れる変数です。文字列の中に `#{player_name}` と書くと、そこに変数の値が入ります。
+
+```ruby
+  player_name = `#{player_name_input}.value.trim()`
+
+  # Rubyのコードでメッセージを作成
+  greeting = "#{player_name}は 旅に 出た！"
+
+  # 画面を書き換える
+  `#{message_div}.innerText = #{greeting}`
 ```
 
-## 7. 開発サーバーを起動する
+バッククォートで囲んだ部分は、Opalがブラウザで実行するJavaScriptです。その中の `#{...}` にはRubyの値を渡せます。
 
-```bash
-npm run dev
-```
+## 動作チェック
 
-表示されたURLをブラウザで開けばOKです。
+1. 名前欄に「ゆうき」と入力して「冒険に出る！」を押します。
+2. 画面に「ゆうきは 旅に 出た！」と表示されることを確かめます。
+3. `greeting` の文章を変えて保存し、もう一度ボタンを押してみます。
 
-## 使うファイル
-
-- 設定: [vite.config.ts](vite.config.ts)
-- 画面: [index.html](index.html)
-- Rubyの読み込み: [app/main_loader.js](app/main_loader.js)
-
-## よくあるつまずき
-
-- `ruby -v` でエラーが出る: RubyのPATHが通っていない可能性があります。インストールをやり直すか、再起動してみてください。
-- `npm` が見つからない: Node.jsの再インストールを試してください。
-- `git` が見つからない: Git for Windowsのインストールを確認してください。
-
-## 次回予告
-
-次回は、HTMLで画面を作って、Rubyからボタンの動きを作ります。
+次の回へ進むときは開発サーバーを止め、編集した内容を残す場合はコミットするなどして保存してから、次のブランチに切り替えます。
