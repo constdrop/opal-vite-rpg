@@ -7,27 +7,38 @@ class AdventureMap
     [1, 1, 1, 1, 1, 1, 1, 1, 1],
     [1, 0, 0, 0, 1, 0, 0, 0, 1],
     [1, 0, 1, 0, 1, 0, 1, 0, 1],
-    [1, 0, 1, 0, 0, 0, 1, 0, 1],
+    [1, 0, 1, 0, 0, 2, 1, 0, 1],
     [1, 0, 1, 1, 1, 0, 1, 0, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1]
   ]
-  TILE_COLORS = ["#e8d9ad", "#394453"]
+  TILE_COLORS = ["#e8d9ad", "#394453", "#b9442d"]
 
   def initialize(canvas)
     @context = `#{canvas}.getContext('2d')`
     @x = 1
     @y = 1
+    @enemy_defeated = false
   end
 
   def draw
     MAP.each_with_index do |row, y|
       row.each_with_index do |tile, x|
+        tile = 0 if tile == 2 && @enemy_defeated
         draw_tile(x, y, TILE_COLORS[tile])
       end
     end
 
     draw_tile(@x, @y, "#185abc", 6)
+  end
+
+  def encounter?
+    MAP[@y][@x] == 2 && !@enemy_defeated
+  end
+
+  def defeat_enemy
+    @enemy_defeated = true
+    draw
   end
 
   def move(dx, dy)

@@ -36,12 +36,6 @@ class Monster
   end
 end
 
-ENEMIES = [
-  ["スライム", 26, 8],
-  ["ゴブリン", 34, 10],
-  ["ドラゴンのこども", 42, 12]
-]
-
 ARROW_DIRECTIONS = {
   "ArrowUp" => [0, -1],
   "ArrowDown" => [0, 1],
@@ -51,7 +45,7 @@ ARROW_DIRECTIONS = {
 
 @log_area = `document.getElementById('log-area')`
 @button = `document.getElementById('action-button')`
-@command_menu = `document.getElementById('command-menu')`
+@battle_area = `document.getElementById('battle-area')`
 @attack_button = `document.getElementById('attack-btn')`
 @heal_button = `document.getElementById('heal-btn')`
 @player_name_input = `document.getElementById('player-name')`
@@ -62,18 +56,14 @@ ARROW_DIRECTIONS = {
 @player_hp_bar = `document.getElementById('player-hp-bar')`
 @player_hp_span = `document.getElementById('player-hp')`
 @map_canvas = `document.getElementById('adventure-map')`
+@map_status = `document.getElementById('map-status')`
 @map = AdventureMap.new(@map_canvas)
 @map.draw
+@phase = :ready
 
-`#{@map_canvas}.addEventListener('keydown', function(event) {`
-  key = `event.key`
-  direction = ARROW_DIRECTIONS[key]
-
-  if direction
-    `event.preventDefault()`
-    @map.move(*direction)
-  end
-`})`
+def show_map_status(message)
+  `#{@map_status}.textContent = #{message}`
+end
 
 # 名前を含むメッセージも、HTMLではなく文字として表示する。
 def append_log(message)
@@ -125,8 +115,9 @@ def enemy_turn
   append_log("#{@enemy.name}のはんげき！#{@player.name}は#{damage}のダメージを受けた！")
 
   if @player.hp == 0
+    @phase = :game_over
     append_log("GAME OVER...")
-    `#{@command_menu}.style.display = 'none'`
+    show_map_status("ゲームオーバー。「冒険を始める・リセット」でやり直せます。")
   end
 end
 
@@ -144,10 +135,43 @@ def wait_for_enemy_turn
   `}, 800)`
 end
 
-def show_enemy
-  @enemy = Monster.new(*ENEMIES[@enemy_index])
+def start_battle
+  @phase = :battle
+  @enemy = Monster.new("スライム", 26, 8)
   update_enemy_display(@enemy)
+  `#{@log_area}.textContent = ""`
+  append_log("#{@enemy.name}があらわれた！")
+  show_map_status("スライムとのバトルが始まりました。")
+  `#{@battle_area}.hidden = false`
+  set_commands_disabled(false)
+  `#{@attack_button}.focus()`
 end
+
+def finish_battle
+  @map.defeat_enemy
+  @phase = :map
+  set_commands_disabled(true)
+  `#{@battle_area}.hidden = true`
+  show_map_status("#{@enemy.name}をたおした！ マップに戻りました。")
+  `#{@map_canvas}.focus()`
+end
+
+def move_on_map(dx, dy)
+  return unless @phase == :map
+  return unless @map.move(dx, dy)
+
+  start_battle if @map.encounter?
+end
+
+`#{@map_canvas}.addEventListener('keydown', function(event) {`
+  key = `event.key`
+  direction = ARROW_DIRECTIONS[key]
+
+  if direction
+    `event.preventDefault()`
+    move_on_map(*direction)
+  end
+`})`
 
 `#{@attack_button}.addEventListener('click', function() {`
   attack(@player, @enemy, 5, 15)
@@ -155,17 +179,7 @@ end
   if @enemy.hp > 0
     wait_for_enemy_turn
   else
-    append_log("#{@enemy.name}をたおした！")
-    @enemy_index += 1
-
-    if @enemy_index < ENEMIES.length
-      show_enemy
-      append_log("次の敵、#{@enemy.name}があらわれた！")
-    else
-      append_log("★すべての敵を撃破した！★")
-      set_commands_disabled(true)
-      `#{@command_menu}.style.display = 'none'`
-    end
+    finish_battle
   end
 `})`
 
@@ -181,20 +195,21 @@ end
   name = `#{@player_name_input}.value.trim()`
 
   if name.empty?
-    `#{@log_area}.textContent = "名前を入力してください！"`
+    show_map_status("名前を入力してください！")
   else
     if @enemy_timer
       `clearTimeout(#{@enemy_timer})`
       @enemy_timer = nil
     end
 
-    `#{@log_area}.textContent = ""`
-    append_log("--- 冒険スタート！ ---")
     @player = Player.new(name)
-    @enemy_index = 0
-    show_enemy
+    @map = AdventureMap.new(@map_canvas)
+    @map.draw
+    @phase = :map
     update_player_display
-    set_commands_disabled(false)
-    `#{@command_menu}.style.display = 'flex'`
+    set_commands_disabled(true)
+    `#{@battle_area}.hidden = true`
+    show_map_status("#{@player.name}の冒険が始まりました。赤いマスに向かいましょう。")
+    `#{@map_canvas}.focus()`
   end
 `})`
