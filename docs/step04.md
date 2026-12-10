@@ -1,111 +1,39 @@
-# Ruby RPG 講座 第4回 メソッド編
+# 第4回　メソッドで通常攻撃と必殺技を作る
 
-第4回は、プログラムを整理整頓する「メソッド」を学びます。バラバラに書いていた「攻撃」の仕組みに名前をつけて、いつでも呼び出せる「部品」にします。
+ダメージ計算やHPの更新をメソッドにまとめます。通常攻撃と必殺技は同じ `attack` を使い、ダメージの範囲を変えます。
 
-## 今日のゴール
+## 起動する
 
-* ダメージ計算を専用のメソッドにする
-* 「攻撃〜画面更新」のセットを `attack` メソッドにまとめる
-* 同じメソッドを使って「通常攻撃」と「必殺技」の2種類を作る
-
-## 使うファイル
-
-* Rubyの処理: [app/main.rb](https://www.google.com/search?q=app/main.rb)
-* 画面: [index.html](https://www.google.com/search?q=index.html)
-
-## はじめに: step/04 をチェックアウトする
-
-この回の状態に切り替えます。
-
-```bash
-git checkout step/04
-
+```powershell
+git switch step/04
+npm.cmd run dev
 ```
 
-## 1. ダメージ計算をメソッドにする
+ボタンの配置は [index.html](../index.html)、メソッドとボタンの処理は [app/main.rb](../app/main.rb) にあります。
 
-まずはダメージを決めるだけの小さな部品を作ります。
+## 1. 計算に名前をつける
+
+`app/main.rb` の `calculate_damage` は、最小値 `min` と最大値 `max` を受け取ります。呼び出すときに渡す値を引数（ひきすう）と呼びます。Rubyでは、最後に計算した値がメソッドの戻り値になります。
 
 ```ruby
 def calculate_damage(min, max)
   rand(min..max)
 end
-
 ```
 
-## 2. 攻撃の一連の流れをまとめる
+## 2. 同じ攻撃メソッドを2か所から呼ぶ
 
-「計算する」「HPを減らす」「画面を書き換える」「ログを出す」というセットを `attack` メソッドにまとめます。
+`attack(player_name, min, max)` は `calculate_damage` でダメージを決め、敵のHPと画面を更新して、ログに攻撃結果を書きます。次は `app/main.rb` の2か所からの抜粋です。
 
-```ruby
-def attack(player_name, min, max)
-  # 1. 上で作った計算メソッドを呼び出す
-  damage = calculate_damage(min, max)
-  
-  # 2. HPを減らす
-  @enemy_hp -= damage
-  @enemy_hp = 0 if @enemy_hp < 0
-  
-  # 3. 画面（HP表示）を更新
-  `#{@enemy_hp_span}.innerText = #{@enemy_hp}`
-  
-  # 4. ログを表示
-  msg = "#{player_name}の攻撃！#{damage}のダメージ！(残りHP:#{@enemy_hp})<br>"
-  `#{@log_area}.innerHTML += #{msg}`
-  `#{@log_area}.scrollTop = #{@log_area}.scrollHeight`
-end
+- タイマー内の `attack(@player_name, 5, 15) if @enemy_hp > 0` は通常攻撃です。必殺技で先に敵を倒した場合、その敵への通常攻撃を飛ばします。
+- 必殺技ボタン内の `attack(@player_name, 30, 50)` は必殺技です。敵がいる間だけ使えます。
 
-```
-
-## 3. タイマーの中でメソッドを使う
-
-オートバトルのループを、作ったメソッドでスッキリ書き換えます。
-
-```ruby
-timer = `setInterval(function() {`
-  # ★ attackメソッドを呼び出すだけでよくなった！
-  attack(player_name, 5, 15)
-
-  if @enemy_hp <= 0
-    # （中略：敵を倒したときの処理）
-  end
-`}, 500)`
-
-```
-
-## 4. 必殺技ボタンを追加する
-
-同じ `attack` メソッドを使って、大ダメージを与える必殺技ボタンを作ります。
-
-```ruby
-`#{@special_button}.addEventListener('click', function() {`
-  player_name = `#{@player_name_input}.value`
-  return if player_name == "" || @enemy_hp <= 0
-
-  `#{@log_area}.innerHTML += "<b>【必殺】ギガRubyスラッシュ！</b><br>"`
-  # ★ 強さを変えて attack メソッドを呼び出す
-  attack(player_name, 50, 100)
-`})`
-
-```
-
-ポイント:
-
-* **引数（ひきすう）**: メソッドに渡す数字を変えるだけで、弱攻撃にも強攻撃にもなる
-* **再利用**: 同じ仕組みを2回書かなくて済む（DRYの原則）
-* **読みやすさ**: 何をしているか（attack）が名前でわかるようになる
+`@player_name` にはバトルを始めたときの名前が入ります。タイマーや必殺技ボタンの処理から、同じ名前を使えます。
 
 ## 動作チェック
 
-```bash
-npm run dev
+1. 開始前に「必殺技！」を押します。ログやHPは変わりません。
+2. 名前を入力してバトルを始め、すぐに「必殺技！」を押します。30〜50のダメージが記録されます。
+3. 必殺技で敵を倒したとき、その敵への追加攻撃が記録されず、次の敵に切り替わります。
 
-```
-
-オートバトル中に「必殺技」ボタンを押して、スライムに大ダメージを与えられれば大成功です！
-
-## チャレンジ
-
-* **会心の一撃**: `calculate_damage` の中で `if` を使い、たまにダメージが2倍になるようにしてみよう
-* **回復魔法**: HPを増やす `heal` メソッドを自分で作ってみよう
-* **守備力**: 引数に「敵のまもり」を追加して、ダメージを減らす計算を入れてみよう
+`calculate_damage` に条件を足して、たまにダメージが2倍になる「会心の一撃」を試してみましょう。
