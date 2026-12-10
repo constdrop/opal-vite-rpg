@@ -30,6 +30,22 @@ class AdventureMap
     draw_tile(@x, @y, "#185abc", 6)
   end
 
+  def move(dx, dy)
+    next_x = @x + dx
+    next_y = @y + dy
+
+    return false unless next_y.between?(0, MAP.length - 1)
+
+    row = MAP[next_y]
+    return false unless next_x.between?(0, row.length - 1)
+    return false if row[next_x] == 1
+
+    @x = next_x
+    @y = next_y
+    draw
+    true
+  end
+
   def draw_tile(x, y, color, padding = 0)
     left = x * TILE_SIZE + padding
     top = y * TILE_SIZE + padding

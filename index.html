@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ruby RPG 第9回</title>
+  <title>Ruby RPG 第10回</title>
   <style>
     body {
       max-width: 640px;
@@ -49,13 +49,13 @@
   </style>
 </head>
 <body>
-  <h1>Ruby RPG 第9回 マップを描く</h1>
+  <h1>Ruby RPG 第10回 勇者を歩かせる</h1>
 
   <h2>冒険マップ</h2>
-  <canvas id="adventure-map" width="288" height="224" aria-label="冒険マップ">
+  <canvas id="adventure-map" width="288" height="224" tabindex="0" aria-label="冒険マップ" aria-describedby="map-controls">
     ベージュは床、濃い灰色は壁、青い四角は勇者です。
   </canvas>
-  <p>ベージュは床、濃い灰色は壁、青い四角は勇者です。</p>
+  <p id="map-controls">マップをクリックするかTabキーで選び、矢印キーで青い勇者を動かします。</p>
 
   <h2>第8回のバトル</h2>
 
