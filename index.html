@@ -2,8 +2,23 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>Ruby RPG 第8回</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ruby RPG 第9回</title>
   <style>
+    body {
+      max-width: 640px;
+      margin: 24px auto;
+      padding: 0 16px;
+      font-family: system-ui, sans-serif;
+    }
+
+    #adventure-map {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border: 1px solid #394453;
+    }
+
     #player-area {
       background-color: #e0f0ff;
       padding: 10px;
@@ -34,7 +49,15 @@
   </style>
 </head>
 <body>
-  <h1>Ruby RPG 第8回 演出編（CSSクラス切り替え）</h1>
+  <h1>Ruby RPG 第9回 マップを描く</h1>
+
+  <h2>冒険マップ</h2>
+  <canvas id="adventure-map" width="288" height="224" aria-label="冒険マップ">
+    ベージュは床、濃い灰色は壁、青い四角は勇者です。
+  </canvas>
+  <p>ベージュは床、濃い灰色は壁、青い四角は勇者です。</p>
+
+  <h2>第8回のバトル</h2>
 
   <div style="margin-bottom: 10px;">
     <label for="player-name">冒険者の名前：</label>
