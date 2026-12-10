@@ -5,14 +5,14 @@ class AdventureMap
   TILE_SIZE = 32
   MAP = [
     [1, 1, 1, 1, 1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 1, 0, 0, 0, 1],
+    [1, 0, 0, 0, 1, 0, 0, 3, 1],
     [1, 0, 1, 0, 1, 0, 1, 0, 1],
     [1, 0, 1, 0, 0, 2, 1, 0, 1],
     [1, 0, 1, 1, 1, 0, 1, 0, 1],
     [1, 0, 0, 0, 0, 0, 0, 0, 1],
     [1, 1, 1, 1, 1, 1, 1, 1, 1]
   ]
-  TILE_COLORS = ["#e8d9ad", "#394453", "#b9442d"]
+  TILE_COLORS = ["#e8d9ad", "#394453", "#b9442d", "#237447"]
 
   def initialize(canvas)
     @context = `#{canvas}.getContext('2d')`
@@ -39,6 +39,14 @@ class AdventureMap
   def defeat_enemy
     @enemy_defeated = true
     draw
+  end
+
+  def enemy_defeated?
+    @enemy_defeated
+  end
+
+  def at_exit?
+    MAP[@y][@x] == 3
   end
 
   def move(dx, dy)
