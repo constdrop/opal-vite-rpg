@@ -152,7 +152,7 @@ def finish_battle
   @phase = :map
   set_commands_disabled(true)
   `#{@battle_area}.hidden = true`
-  show_map_status("#{@enemy.name}をたおした！ マップに戻りました。")
+  show_map_status("#{@enemy.name}をたおした！ 緑の出口へ向かいましょう。")
   `#{@map_canvas}.focus()`
 end
 
@@ -160,7 +160,21 @@ def move_on_map(dx, dy)
   return unless @phase == :map
   return unless @map.move(dx, dy)
 
-  start_battle if @map.encounter?
+  if @map.encounter?
+    start_battle
+  elsif @map.at_exit?
+    check_exit
+  end
+end
+
+def check_exit
+  if @map.enemy_defeated?
+    @phase = :cleared
+    show_map_status("ゲームクリア！ #{@player.name}は迷路をぬけ出した！")
+    `#{@button}.focus()`
+  else
+    show_map_status("出口は閉じています。赤いマスのスライムを倒しましょう。")
+  end
 end
 
 `#{@map_canvas}.addEventListener('keydown', function(event) {`
@@ -209,7 +223,7 @@ end
     update_player_display
     set_commands_disabled(true)
     `#{@battle_area}.hidden = true`
-    show_map_status("#{@player.name}の冒険が始まりました。赤いマスに向かいましょう。")
+    show_map_status("#{@player.name}の冒険が始まりました。スライムを倒して出口を目指しましょう。")
     `#{@map_canvas}.focus()`
   end
 `})`

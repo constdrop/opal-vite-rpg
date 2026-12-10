@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ruby RPG 第11回</title>
+  <title>Ruby RPG 第12回</title>
   <style>
     body {
       max-width: 640px;
@@ -49,7 +49,7 @@
   </style>
 </head>
 <body>
-  <h1>Ruby RPG 第11回 マップで敵に出会う</h1>
+  <h1>Ruby RPG 第12回 スライムの迷路</h1>
 
   <div style="margin-bottom: 10px;">
     <label for="player-name">冒険者の名前：</label>
@@ -67,9 +67,9 @@
 
   <h2>冒険マップ</h2>
   <canvas id="adventure-map" width="288" height="224" tabindex="0" aria-label="冒険マップ" aria-describedby="map-controls">
-    青い四角が勇者、赤いマスが敵です。
+    青い四角が勇者、赤いマスが敵、緑のマスが出口です。
   </canvas>
-  <p id="map-controls">マップを選んで矢印キーで移動します。赤いマスに敵がいます。</p>
+  <p id="map-controls">マップを選んで矢印キーで移動します。赤いマスの敵を倒し、緑の出口を目指しましょう。</p>
   <p id="map-status" role="status">名前を入れて冒険を始めましょう。</p>
 
   <section id="battle-area" hidden>
