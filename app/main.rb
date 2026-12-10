@@ -1,5 +1,4 @@
 # backtick_javascript: true
-require 'opal'
 
 class Player
   attr_reader :name, :hp, :max_hp
@@ -55,6 +54,9 @@ ENEMIES = [
 @player_area = `document.getElementById('player-area')`
 @player_hp_bar = `document.getElementById('player-hp-bar')`
 @player_hp_span = `document.getElementById('player-hp')`
+@map_canvas = `document.getElementById('adventure-map')`
+@map = AdventureMap.new(@map_canvas)
+@map.draw
 
 # 名前を含むメッセージも、HTMLではなく文字として表示する。
 def append_log(message)
