@@ -42,6 +42,13 @@ ENEMIES = [
   ["ドラゴンのこども", 42, 12]
 ]
 
+ARROW_DIRECTIONS = {
+  "ArrowUp" => [0, -1],
+  "ArrowDown" => [0, 1],
+  "ArrowLeft" => [-1, 0],
+  "ArrowRight" => [1, 0]
+}
+
 @log_area = `document.getElementById('log-area')`
 @button = `document.getElementById('action-button')`
 @command_menu = `document.getElementById('command-menu')`
@@ -57,6 +64,16 @@ ENEMIES = [
 @map_canvas = `document.getElementById('adventure-map')`
 @map = AdventureMap.new(@map_canvas)
 @map.draw
+
+`#{@map_canvas}.addEventListener('keydown', function(event) {`
+  key = `event.key`
+  direction = ARROW_DIRECTIONS[key]
+
+  if direction
+    `event.preventDefault()`
+    @map.move(*direction)
+  end
+`})`
 
 # 名前を含むメッセージも、HTMLではなく文字として表示する。
 def append_log(message)
