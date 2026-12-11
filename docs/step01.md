@@ -39,7 +39,15 @@ npm.cmd run dev
 
 [index.html](../index.html) が入力欄とボタンを用意し、[app/main_loader.js](../app/main_loader.js) を通じて [app/main.rb](../app/main.rb) を読み込みます。Rubyはボタンがクリックされたときに入力欄の値を読み取ります。
 
-次は `app/main.rb` のクリック処理からの抜粋です。`player_name` は入力された名前を入れる変数です。文字列の中に `#{player_name}` と書くと、そこに変数の値が入ります。
+`app/main.rb` の最初では、ブラウザの画面から操作したい要素を探します。たとえば `player-name` は、HTMLの入力欄につけた `id` です。`getElementById` はその `id` を探し、見つかった入力欄を `player_name_input` に入れます。
+
+```ruby
+message_div = `document.getElementById('message-area')`
+button = `document.getElementById('action-button')`
+player_name_input = `document.getElementById('player-name')`
+```
+
+`addEventListener` は、クリックなどの出来事（イベント）が起きたときに実行する処理を登録します。次はボタンを押すたびに実行される部分です。
 
 ```ruby
   player_name = `#{player_name_input}.value.trim()`
@@ -51,12 +59,21 @@ npm.cmd run dev
   `#{message_div}.innerText = #{greeting}`
 ```
 
-バッククォートで囲んだ部分は、Opalがブラウザで実行するJavaScriptです。その中の `#{...}` にはRubyの値を渡せます。
+1. 1行目の `=` は、右側で読み取った値を左側の変数に入れます。`.value` で入力欄の文字を読み、`.trim()` で前後の空白を取り除きます。
+2. `greeting` に表示する文章を入れます。Rubyの文字列の中に `#{player_name}` と書くと、入力された名前がそこに入ります。
+3. `innerText` に `greeting` を渡すと、`message-area` で表示していた文字が新しい文章に置き換わります。
+
+バッククォートで囲んだ部分は、Opalがブラウザで実行するJavaScriptです。その中の `#{...}` にはRubyの値を渡せます。たとえば3番目の処理では、Rubyで作った文章をJavaScriptが画面に書き込みます。
 
 ## 動作チェック
 
 1. 名前欄に「ゆうき」と入力して「冒険に出る！」を押します。
 2. 画面に「ゆうきは 旅に 出た！」と表示されることを確かめます。
-3. `greeting` の文章を変えて保存し、もう一度ボタンを押してみます。
+3. 名前を「さくら」に変えてもう一度押し、新しい名前で表示されることを確かめます。
+
+## チャレンジ
+
+- **冒険の行き先**　`greeting` の文章を変えて、勇者が森や洞窟へ向かうようにしましょう。誰の冒険か分かるように、入力した名前も表示します。
+- **ボタンを自分の言葉にする**　`index.html` のボタンに表示される文字を変えましょう。新しい表示のボタンで、同じように冒険を始められるか確かめます。
 
 次の回へ進むときは開発サーバーを止め、編集した内容を残す場合はコミットするなどして保存してから、次のブランチに切り替えます。
